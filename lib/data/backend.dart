@@ -414,6 +414,39 @@ class OgpResolver {
         }
       }
     }
+    // Fallbacks, in order: apple-touch-icon (a real site image,
+    // usually 180px), then the first content <img> that is not a
+    // logo/icon/sprite. Many real pages (e.g. simonwillison.net)
+    // have none of these either; those keep the placeholder, which
+    // is correct - there is no image to show.
+    final base = Uri.parse(pageUrl);
+    final icon = RegExp(
+            '<link[^>]+rel=["\'][^"\']*apple-touch-icon[^"\']*["\'][^>]+href=["\']([^"\']+)["\']',
+            caseSensitive: false)
+        .firstMatch(html);
+    if (icon != null) {
+      return base.resolve(icon.group(1)!.replaceAll('&amp;', '&')).toString();
+    }
+    for (final m in RegExp('<img[^>]+>', caseSensitive: false).allMatches(html)) {
+      final tag = m.group(0)!;
+      final src = RegExp('src=["\']([^"\']+)["\']', caseSensitive: false)
+          .firstMatch(tag)
+          ?.group(1);
+      if (src == null || src.startsWith('data:')) continue;
+      final lower = src.toLowerCase();
+      if (lower.endsWith('.svg') ||
+          lower.endsWith('.gif') ||
+          lower.contains('logo') ||
+          lower.contains('icon') ||
+          lower.contains('sprite') ||
+          lower.contains('avatar') ||
+          lower.contains('favicon')) {
+        continue;
+      }
+      final w = RegExp(r'width="?(\d+)').firstMatch(tag)?.group(1);
+      if (w != null && int.parse(w) < 100) continue;
+      return base.resolve(src.replaceAll('&amp;', '&')).toString();
+    }
     return null;
   }
 }

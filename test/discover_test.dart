@@ -95,5 +95,28 @@ void main() {
       expect(OgpResolver.extractOgImage('<html></html>', 'https://e.com/'),
           isNull);
     });
+
+    test('falls back to apple-touch-icon', () {
+      const html =
+          '<link rel="apple-touch-icon" sizes="180x180" href="/touch.png">';
+      expect(OgpResolver.extractOgImage(html, 'https://e.com/a'),
+          'https://e.com/touch.png');
+    });
+
+    test('falls back to first content img, skipping logo/svg/small', () {
+      const html = '<img src="/logo.png">'
+          '<img src="/s.gif">'
+          '<img src="/tiny.jpg" width="16">'
+          '<img src="/photo.jpg">';
+      expect(OgpResolver.extractOgImage(html, 'https://e.com/a'),
+          'https://e.com/photo.jpg');
+    });
+
+    test('og:image wins over fallbacks', () {
+      const html = '<link rel="apple-touch-icon" href="/touch.png">'
+          '<meta property="og:image" content="/og.png">';
+      expect(OgpResolver.extractOgImage(html, 'https://e.com/'),
+          'https://e.com/og.png');
+    });
   });
 }
