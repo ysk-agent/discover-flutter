@@ -38,12 +38,6 @@ String elapsedLabel(DateTime? t) {
 /// context (instrument, price since publication, expiry/outcome)
 /// when the backend supplies it.
 String metaLine(Article a) {
-  final parts = <String>[
-    if (a.sourceName != null) a.sourceName!,
-    elapsedLabel(a.publishedAt),
-    if (a.topic != null) a.topic!,
-    if (a.isExplore) '新しい話題',
-  ]..removeWhere((p) => p.isEmpty);
   final finance = <String>[
     ...a.instruments,
     if (a.priceAtPublication != null && a.priceNow != null)
@@ -51,7 +45,19 @@ String metaLine(Article a) {
     if (a.outcomeState != null) a.outcomeState!,
     if (a.articleType == 'framework') 'framework',
   ];
-  return [...parts, ...finance].join(' · ');
+  // Finance context goes before the topic so the one-line ellipsis
+  // truncates the topic first: the price is the anti-misread
+  // signal and must stay visible at phone width (seen truncated
+  // as "51200 …" on the emulator, 2026-12-05). A topic that just
+  // repeats an instrument is dropped.
+  final parts = <String>[
+    if (a.sourceName != null) a.sourceName!,
+    elapsedLabel(a.publishedAt),
+    ...finance,
+    if (a.isExplore) '新しい話題',
+    if (a.topic != null && !a.instruments.contains(a.topic)) a.topic!,
+  ]..removeWhere((p) => p.isEmpty);
+  return parts.join(' · ');
 }
 
 String _price(double v) =>

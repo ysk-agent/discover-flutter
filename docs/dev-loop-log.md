@@ -128,6 +128,25 @@ review section at the bottom, dated.
   (`flutter test --exclude-tags golden`), per the
   reference-environment rule above.
 
+### 2026-12-05 — meta-line truncation fix (golden missed it, session caught it)
+
+- The emulator screenshot showed the finance price truncated
+  (`51200 …`). The golden did not catch this: its finance row
+  has no topic and a short source name, and the golden surface
+  is wider than the phone row. Lesson: golden cases must use
+  realistic worst-case meta content (long source + topic +
+  instrument + price) at phone width, or truncation bugs pass.
+- Fix: finance context before topic in `metaLine`, topic
+  dropped when it repeats an instrument, so ellipsis truncates
+  the topic first.
+- VM verify: `flutter test` all 8 passed in 11.7s wall;
+  golden unchanged.
+- Hot-reload re-verify on the live session (run 47504315705):
+  reload 438ms, screenshot shows `51200 → 51840` fully visible
+  with the ellipsis after it. The full loop for this fix was:
+  session screenshot caught it → VM edit + test (~12s) →
+  session hot reload + screenshot (~15s including SSH/scp).
+
 ## Review
 
 Not yet. Review after both loops have been used for real UI
