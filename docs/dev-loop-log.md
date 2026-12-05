@@ -151,3 +151,25 @@ review section at the bottom, dated.
 
 Not yet. Review after both loops have been used for real UI
 iteration, not just setup verification.
+
+### 2026-12-06 — OGP thumbnails mostly missing (Yosuke report)
+
+- Yosuke: "OGPの表示できてないね". Verified per page with
+  httpx: most fake-feed pages have no og:image at all (Simon
+  Willison articles have neither og:image nor any <img>);
+  only Nikkei and Datasette Lite had one, matching exactly
+  which rows showed images on the emulator.
+- Fix (commit cccc081): resolver fallback chain
+  og:image -> twitter:image -> apple-touch-icon -> first
+  content <img> (logo/icon/sprite/avatar/favicon, .svg/.gif
+  and width<100 skipped).
+- Emulator verify (session run 47561312648): Publickey row
+  now shows its article thumbnail (first content img),
+  Nikkei rows show the NIKKEI touch icon, Datasette Lite
+  unchanged (real og:image). Simon quoting rows and Hacker
+  News remain placeholders - those pages genuinely have no
+  usable raster image; the real fix for coverage is the
+  backend supplying thumbnail_url, as the contract intends.
+- Friction: the first SSH to a fresh runner IP needs a
+  tailnet approval card; it expired once (04:47 JST) and the
+  retry needed Yosuke's tap. Budget for that in session work.
