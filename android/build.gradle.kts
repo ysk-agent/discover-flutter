@@ -22,3 +22,15 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// lintVitalAnalyzeRelease crashes inside webview_flutter_android with
+// the current AGP/Kotlin pair (NoSuchMethodError in lint's
+// JavaDocParser, CI run 47503222807). Vital lint is a release gate
+// this personal app does not need; flutter analyze + tests gate CI.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}

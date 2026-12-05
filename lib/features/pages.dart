@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../data/models.dart';
@@ -116,7 +116,7 @@ class ArticleList extends StatelessWidget {
     }
     return ListView.separated(
       itemCount: articles.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final article = articles[i];
         state.recordImpression(article);
@@ -145,7 +145,7 @@ class SourcesPage extends StatelessWidget {
     }
     return ListView.separated(
       itemCount: state.sources.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final s = state.sources[i];
         return ListTile(
@@ -222,7 +222,7 @@ class HistoryPage extends StatelessWidget {
     }
     return ListView.separated(
       itemCount: state.history.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final h = state.history[i];
         return ListTile(

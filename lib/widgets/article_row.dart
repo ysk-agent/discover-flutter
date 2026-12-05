@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/backend.dart';
@@ -167,7 +167,7 @@ class _ArticleRowState extends State<ArticleRow> {
                               : Image.network(
                                   thumb,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
+                                  errorBuilder: (_, _, _) => Container(
                                     color: theme
                                         .colorScheme.surfaceContainerHighest,
                                     child: Icon(Icons.article_outlined,
