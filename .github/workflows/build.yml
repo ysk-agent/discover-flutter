@@ -52,14 +52,22 @@ jobs:
           else
             echo "no signing secret; debug keys"
           fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.yaml') }}
+          restore-keys: gradle-
       - run: flutter pub get
       - run: flutter build apk --release
       - name: Rename, hash, and print signer
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk discover-flutter.apk
           sha256sum discover-flutter.apk
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs discover-flutter.apk | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs discover-flutter.apk | head -n 20
       - uses: actions/upload-artifact@v4
         with:
           name: discover-flutter-apk
