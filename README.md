@@ -11,6 +11,7 @@ the old Android client `dev.moriya.discover`).
 
 ## Status
 
+- v0.1.1: OGP thumbnail fallback (apple-touch-icon, first content image), meta-line finance price fix
 - v0.1.0: Feed / Inbox / Sources / History / Settings tabs, row UI,
   two-stage swipe both directions (left: dislike → already known;
   right: inbox → inbox + high rating) with stage labels, colours,

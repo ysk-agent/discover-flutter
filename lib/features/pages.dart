@@ -319,7 +319,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child: const Text('eventを送信'),
         ),
         const SizedBox(height: 24),
-        const Text('Discover Flutter 0.1.0'),
+        const Text('Discover Flutter 0.1.1'),
       ],
     );
   }
